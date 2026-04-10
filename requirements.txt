@@ -1,0 +1,2 @@
+influxdb-client==1.48.0
+pytest>=8.0

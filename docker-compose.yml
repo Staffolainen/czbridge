@@ -1,0 +1,31 @@
+services:
+  heatpump-listener:
+    build: .
+    restart: unless-stopped
+
+    # host networking is required for multicast — the container must be on the
+    # same NIC/VLAN as the Moxa box, which is only possible with host networking.
+    network_mode: host
+
+    environment:
+      # InfluxDB — set all of these in a .env file, never hardcode
+      INFLUX_URL:         "${INFLUX_URL}"
+      INFLUX_ORG:         "${INFLUX_ORG}"
+      INFLUX_BUCKET:      "${INFLUX_BUCKET}"
+      INFLUX_TOKEN:       "${INFLUX_TOKEN}"
+
+      # Tagging
+      INFLUX_MEASUREMENT: "heatpump"
+      DEVICE_TAG:         "comfortzone"
+
+      # How often (seconds) to flush a snapshot to Influx
+      FLUSH_SECONDS:      "60"
+
+      # UDP listener
+      LISTEN_PORT:        "4001"
+
+      # Multicast — set MULTICAST_GROUP to your group address (e.g. 239.1.2.3).
+      # Set MULTICAST_IFACE to the IP of the NIC that is on the Moxa VLAN.
+      # Leave MULTICAST_GROUP empty to fall back to plain unicast UDP.
+      MULTICAST_GROUP:    ""        # e.g. "239.1.2.3"
+      MULTICAST_IFACE:    "0.0.0.0" # e.g. "192.168.10.5"
